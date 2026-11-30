@@ -255,7 +255,7 @@ Ukažte toto okénko na pobočce. Platí do 31. 12.`,
 Ukažte tento tajný kupón u pultu na kterékoli naší pobočce a dostanete malý dárek. Čisticí hadřík nebo kabel.
 
 Bez nákupu. Platí do 24. 12.`,
-    coupon: { value: 'Malý dárek bez nákupu: čisticí hadřík nebo kabel', valid: 'Platí do 24. 12.' },
+    coupon: { code: 'MAJAK-17', value: 'Malý dárek bez nákupu: čisticí hadřík nebo kabel', valid: 'Platí do 24. 12.' },
     ...branches,
   },
   {
