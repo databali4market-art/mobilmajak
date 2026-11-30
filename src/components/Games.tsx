@@ -171,7 +171,7 @@ function Order({ game, onDone }: { game: Extract<Game, { kind: 'order' }>; onDon
             <li key={it.label} className={'order-card' + (dragging === it.label ? ' dragging' : '') + (checked ? (ok ? ' right' : ' wrong') : '')}>
               <div className="order-grab" onPointerDown={(e) => onPointerDown(e, it.label)} title={checked ? undefined : 'Přetáhněte'}>
                 <span className="order-num">{k + 1}</span>
-                {it.image && <img src={it.image} alt="" width={64} height={64} decoding="async" draggable={false} />}
+                {it.image && <img src={it.image} alt={it.label} width={64} height={64} decoding="async" draggable={false} />}
                 {!checked && <GripVertical size={18} className="order-grip" aria-hidden="true" />}
               </div>
               <span className="order-label">{it.label}{checked && <small>{it.year}</small>}</span>

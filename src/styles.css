@@ -62,7 +62,6 @@ button { cursor: pointer; }
 .utility .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 44px; gap: 16px; }
 .utility nav { display: flex; gap: 22px; }
 .utility a { text-decoration: none; color: var(--navy); }
-.reg-pill { background: var(--pink); color: #fff; padding: 4px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; }
 .topbar { background: #fff; }
 .topbar .wrap { display: flex; align-items: center; gap: 24px; min-height: 92px; }
 .brand { text-decoration: none; margin-right: auto; }
@@ -75,10 +74,6 @@ button { cursor: pointer; }
 .chip:hover { border-color: var(--navy); }
 .chip.pink { background: var(--pink); border-color: var(--pink); color: #fff; }
 .badge { background: #fff; color: var(--pink); border-radius: 999px; font-size: 12px; min-width: 22px; height: 22px; display: grid; place-items: center; padding: 0 6px; }
-.mainnav { background: var(--navy); color: #fff; }
-.mainnav .wrap { display: flex; gap: 32px; align-items: center; min-height: 58px; overflow-x: auto; white-space: nowrap; font-weight: 700; text-transform: uppercase; font-size: 15px; }
-.mainnav a { opacity: .9; }
-.mainnav .here { margin-left: auto; background: var(--pink); padding: 6px 16px; border-radius: 999px; text-transform: none; font-size: 14px; }
 .hide-sm { }
 
 /* ---------- hero ---------- */
@@ -353,14 +348,12 @@ input:focus, textarea:focus { border-color: var(--cyan); outline: 0; }
   .gift-tag.p1 { top: 4%; left: -1%; }
   .gift-tag.p2 { display: none; }
   .gift-tag.p3 { bottom: 3%; left: -1%; }
-  .reg-pill { display: none; }
   .chip span { display: none; }
   .chip.pink span { display: inline; }
   .cd-time { gap: 12px; }
   .cd-time strong { font-size: 28px; }
   .cd-time div { min-width: 48px; }
   .countdown { padding: 16px; }
-  .mainnav .wrap { gap: 18px; font-size: 13px; }
   .tile-label { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
@@ -469,7 +462,7 @@ input:focus, textarea:focus { border-color: var(--cyan); outline: 0; }
 .result-links { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .order-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.order-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 6px 10px 6px 6px; transition: border-color .15s, box-shadow .15s; }
+.order-card { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 6px 10px 6px 6px; transition: border-color .15s, box-shadow .15s; }
 .order-card.dragging { border-color: var(--cyan); box-shadow: 0 12px 26px -14px rgba(27, 40, 72, .6); transform: scale(1.02); position: relative; z-index: 1; }
 .order-card.right { border-color: var(--green); background: #eafaf1; color: #137a3f; }
 .order-card.wrong { border-color: var(--pink); background: #fff0f4; color: var(--pink-deep); }
@@ -478,7 +471,7 @@ input:focus, textarea:focus { border-color: var(--cyan); outline: 0; }
 .order-grab img { width: 64px; height: 64px; flex: none; object-fit: contain; border-radius: 10px; background: #f0f0f0; pointer-events: none; }
 .order-num { width: 24px; text-align: center; font-weight: 800; color: var(--navy); }
 .order-grip { color: var(--ink-soft); }
-.order-label { font-weight: 700; display: grid; }
+.order-label { font-weight: 700; display: grid; min-width: 0; overflow-wrap: anywhere; }
 .order-label small { font-weight: 600; opacity: .8; }
 .order-arrows { display: flex; gap: 4px; }
 .order-arrows button { width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--line); background: #fff; display: grid; place-items: center; color: var(--navy); }
@@ -497,3 +490,12 @@ input:focus, textarea:focus { border-color: var(--cyan); outline: 0; }
 .admin-photos small { color: var(--ink-soft); }
 .rules-card h3 { font-size: 15px; color: var(--navy); margin: 14px 0 2px; }
 .game-prompt { font-weight: 600; color: var(--navy); }
+
+@media (max-width: 420px) {
+  .order-card { gap: 8px; padding: 5px 6px 5px 4px; }
+  .order-grab { gap: 3px; }
+  .order-grab img { width: 48px; height: 48px; }
+  .order-num { width: 18px; }
+  .order-arrows { flex-direction: column; gap: 3px; }
+  .order-arrows button { width: 32px; height: 32px; }
+}

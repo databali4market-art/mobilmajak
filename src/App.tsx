@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, ArrowUpRight, Eye, Gift, Snowflake, LogIn, Phone, Share2, Sparkles, Store, Wrench, Smartphone } from 'lucide-react';
-import { availableDay, BASE, BRANCHES_URL, CONTEST_DAYS, contestOpen, doors as ALL_DOORS, OPERATOR, PHONE, PRIVACY_URL, RULES_URL, SHOP } from './content';
+import { availableDay, BASE, BRANCHES_URL, CONTEST_DAYS, contestOpen, doors as ALL_DOORS, OPERATOR, PHONE, PRIVACY_URL, RULES_URL, SERVICE, SHOP } from './content';
 import { CONTENT_MODE, DEMO_MODE, PREVIEW_KEY } from './config';
 import { backend } from './backend';
 import type { Door, Progress, User } from './types';
@@ -159,8 +159,7 @@ export default function App() {
 
       <div className="utility">
         <div className="wrap">
-          <nav aria-label="Odkazy na web"><a href={SHOP + 'servis/'}>Servis</a><a href={SHOP + 'kamenne-prodejny/'}>Kamenné prodejny</a><a href={SHOP + 'vykup/'}>Výkup</a><a href={SHOP + 'o-nas/'}>O nás</a></nav>
-          <span className="reg-pill">Získej 10 bodů za registraci</span>
+          <nav aria-label="Odkazy na web"><a href={SHOP} target="_blank" rel="noreferrer">E-shop ↗</a><a href={SERVICE} target="_blank" rel="noreferrer">Servis ↗</a><a href={BRANCHES_URL} target="_blank" rel="noreferrer">Pobočky ↗</a></nav>
         </div>
       </div>
       <header className="topbar">
@@ -177,7 +176,6 @@ export default function App() {
           </nav>
         </div>
       </header>
-      <div className="mainnav"><div className="wrap"><a>Příslušenství</a><a>Použité telefony</a><a>Nové telefony</a><a>Servis</a><a>% Akce měsíce</a><a>Dárkové poukazy</a><span className="here">Adventní kalendář</span></div></div>
 
       {/* ------------------------------------------------------------- HERO */}
       <section className="hero">
@@ -241,7 +239,7 @@ export default function App() {
         </section>
 
         <section className="services wrap">
-          <a href={SHOP + 'servis/'}><Wrench size={26} /><strong>Servis na počkání</strong><span>Displeje, baterie, čištění. Rychle a s náhradním telefonem.</span><ArrowUpRight size={18} /></a>
+          <a href={SERVICE} target="_blank" rel="noreferrer"><Wrench size={26} /><strong>Servis na počkání</strong><span>Displeje, baterie, čištění. Rychle a s náhradním telefonem.</span><ArrowUpRight size={18} /></a>
           <a href={BRANCHES_URL}><Store size={26} /><strong>Naše pobočky</strong><span>Kupóny z kalendáře vyřídíte na kterékoli ze šesti poboček.</span><ArrowUpRight size={18} /></a>
           <a href={SHOP}><Smartphone size={26} /><strong>E-shop</strong><span>Telefony, příslušenství i použité kousky.</span><ArrowUpRight size={18} /></a>
         </section>
