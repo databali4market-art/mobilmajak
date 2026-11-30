@@ -28,7 +28,7 @@ npm run build    # výstup v dist/
 - **Ostrý web**: Firebase Hosting, `https://advent.mobilmajak.cz` (a `https://mobil-majak.web.app`). Nasazuje se jen z větve **`produkce`**.
 - **Testovací web**: preview kanál Firebase `test` (`https://mobil-majak--test-….web.app`, adresa je v logu GitHub Actions). Nasazuje se po každém pushi do **`main`**.
 - Tarif **Spark (zdarma)**: hosting 360 MB přenosu denně. První návštěva ≈ 340 kB, opakovaná ≈ 1 kB → zhruba 1 000 nových návštěvníků denně. Při blížícím se limitu (Firebase → Hosting → Usage) přepnout projekt na Blaze – web se pak nevypne, platí se 0,15 $/GB navíc.
-- **Přihlášení** jen přes Google (Firebase Authentication). Bez přihlášení se okénka neotevřou (pokud `DEMO_MODE = false`).
+- **Přihlášení** přes Google nebo odkazem do e-mailu bez hesla (Firebase Authentication; ve Firebase zapnout Email/Password + Email link). Bez přihlášení se okénka neotevřou (pokud `DEMO_MODE = false`).
 - **Data** ve Firestore: `users/{uid}` (e-mail, jméno, otevřená okénka, souhlas s newsletterem vč. data a znění), `entries` (soutěžní odpovědi vč. kontaktního e-mailu), `photos` (fotky rozbitých displejů ze soutěže 19 – zmenšený JPEG přímo v dokumentu, protože Cloud Storage na tarifu Spark nejde). Uzávěrky soutěží hlídá web i `firestore.rules`.
 - **E-maily** stahuje správce na `https://advent.mobilmajak.cz/?admin` jako CSV (newsletter / všichni přihlášení / soutěžní odpovědi); fotky ze soutěže 19 tamtéž tlačítkem „Fotky rozbitých displejů“ (klik = stažení).
 

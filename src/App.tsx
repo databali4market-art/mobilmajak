@@ -58,7 +58,9 @@ export default function App() {
   const [progress, setProgress] = useState<Progress>(EMPTY);
   const [modalDay, setModalDay] = useState<number | null>(null);
   const [opening, setOpening] = useState<number | null>(null);
-  const [login, setLogin] = useState<{ open: boolean; reason?: string; pendingDay?: number }>({ open: false });
+  const [login, setLogin] = useState<{ open: boolean; reason?: string; pendingDay?: number; confirm?: boolean }>({ open: false });
+  /** dokončení přihlášení odkazem z e-mailu (než doběhne, neotevíráme okénko z adresy) */
+  const [linkDone, setLinkDone] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [toast, setToast] = useState('');
   const [burst, setBurst] = useState(0);
@@ -75,6 +77,13 @@ export default function App() {
   useEffect(() => {
     let off: (() => void) | undefined;
     backend.watch((u) => { setUser(u); setAuthReady(true); }).then((f) => { off = f; });
+    backend.completeEmailLink()
+      .then((r) => {
+        if (r === 'signed-in') notify('Jste přihlášeni. Hezký advent!');
+        if (r === 'need-email') setLogin({ open: true, confirm: true });
+      })
+      .catch((e) => notify((e as Error).message))
+      .finally(() => setLinkDone(true));
     return () => off?.();
   }, [notify]);
 
@@ -114,10 +123,10 @@ export default function App() {
 
   const deepLinked = useRef(false);
   useEffect(() => {
-    if (deepLinked.current || !authReady) return;
+    if (deepLinked.current || !authReady || !linkDone || login.confirm) return;
     const n = Number(new URLSearchParams(location.search).get('den'));
     if (n >= 1 && n <= 24) { deepLinked.current = true; void openDoor(n); }
-  }, [authReady, openDoor]);
+  }, [authReady, linkDone, login.confirm, openDoor]);
 
   function closeModal() {
     setModalDay(null);
@@ -232,7 +241,7 @@ export default function App() {
         <section className="how wrap">
           <h2>Jak to funguje</h2>
           <ol>
-            <li><b>1</b><div><strong>Přihlaste se</strong><span>Jedním klikem přes Google.</span></div></li>
+            <li><b>1</b><div><strong>Přihlaste se</strong><span>Přes Google, nebo odkazem do e-mailu. Bez hesla.</span></div></li>
             <li><b>2</b><div><strong>Otevírejte okénka</strong><span>Každý den o půlnoci se odemkne nové.</span></div></li>
             <li><b>3</b><div><strong>Využijte kupón</strong><span>Ukažte ho na pobočce u pultu.</span></div></li>
           </ol>
@@ -304,7 +313,13 @@ export default function App() {
           setBurst((b) => b + 1);
         }}
       />
-      <LoginDialog open={login.open} reason={login.reason} onClose={() => setLogin({ open: false })} onSignedIn={() => { setLogin((l) => ({ ...l, open: false })); notify('Jste přihlášeni. Hezký advent!'); }} />
+      <LoginDialog
+        open={login.open} reason={login.reason} day={login.pendingDay} confirmLink={login.confirm}
+        onConfirmLink={async (email) => {
+          const r = await backend.completeEmailLink(email);
+          if (r === 'signed-in') { setLogin({ open: false }); notify('Jste přihlášeni. Hezký advent!'); }
+        }}
+        onClose={() => setLogin({ open: false })} onSignedIn={() => { setLogin((l) => ({ ...l, open: false })); notify('Jste přihlášeni. Hezký advent!'); }} />
       <GiftsDrawer
         open={drawer} user={user} newsletter={progress.newsletter} doors={openedDoors}
         onClose={() => setDrawer(false)} onPick={(d) => { setDrawer(false); void openDoor(d); }} onCopy={copy} onLogout={logout}

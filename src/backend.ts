@@ -1,12 +1,13 @@
 /**
  * Přihlášení a ukládání postupu.
- *  - S Firebase: přihlášení přes Google + Firestore (users/{uid}, entries/{uid}_{den}).
+ *  - S Firebase: přihlášení přes Google nebo odkazem do e-mailu + Firestore (users/{uid}, entries/{uid}_{den}).
  *  - Bez Firebase (ukázkový režim): přihlášení e-mailem bez ověření, data v localStorage.
  */
 import { FIREBASE, NEWSLETTER_CONSENT, firebaseEnabled } from './config';
 import type { Progress, User } from './types';
 
 const NEWSLETTER_KEY = 'mmaj-newsletter-optin';
+const EMAIL_KEY = 'mmaj-email-for-signin';
 const LOCAL_USER = 'mmaj-local-user';
 const localKey = (uid: string, preview: boolean) => `mmaj-progress-${preview ? 'nahled' : 'live'}-${uid}`;
 
@@ -15,8 +16,11 @@ export interface Backend {
   /** spustí sledování přihlášení; vrací funkci pro odhlášení odběru */
   watch(cb: (u: User | null) => void): Promise<() => void>;
   signInGoogle(newsletter: boolean): Promise<void>;
-  /** jen ukázkový režim bez Firebase: přihlášení e-mailem bez ověření */
-  signInEmail(email: string, newsletter: boolean): Promise<void>;
+  /** Firebase: pošle přihlašovací odkaz do e-mailu ('sent'); ukázkový režim: rovnou přihlásí ('signed-in') */
+  signInEmail(email: string, newsletter: boolean, day?: number): Promise<'sent' | 'signed-in'>;
+  /** dokončí přihlášení, pokud byla stránka otevřena z odkazu v e-mailu.
+   *  'need-email' = odkaz otevřen na jiném zařízení, je potřeba znovu zadat e-mail */
+  completeEmailLink(email?: string): Promise<'none' | 'signed-in' | 'need-email'>;
   signOut(): Promise<void>;
   load(u: User, preview: boolean): Promise<Progress>;
   markOpened(u: User, day: number, preview: boolean): Promise<void>;
@@ -56,7 +60,9 @@ function localBackend(): Backend {
       try { localStorage.setItem(LOCAL_USER, JSON.stringify(u)); } catch { /* */ }
       const p = getP(u, false); p.newsletter = p.newsletter || newsletter; setP(u, false, p);
       listener?.(u);
+      return 'signed-in';
     },
+    async completeEmailLink() { return 'none'; },
     async signOut() { try { localStorage.removeItem(LOCAL_USER); } catch { /* */ } listener?.(null); },
     async load(u, preview) { return getP(u, preview); },
     async markOpened(u, day, preview) { const p = getP(u, preview); p.opened[day] ||= new Date().toISOString(); setP(u, preview, p); },
@@ -132,7 +138,36 @@ function firebaseBackend(): Backend {
         throw new Error(humanError(code));
       }
     },
-    async signInEmail() { throw new Error('Přihlásit se jde jen přes Google.'); },
+    async signInEmail(email, newsletter, day) {
+      const { a, auth } = await sdk;
+      const url = new URL(location.origin + import.meta.env.BASE_URL);
+      url.searchParams.set('prihlaseni', '1');
+      if (day) url.searchParams.set('den', String(day));
+      try { await auth.sendSignInLinkToEmail(a, email, { url: url.href, handleCodeInApp: true }); }
+      catch (e) { throw new Error(humanError((e as { code?: string }).code || '')); }
+      try { localStorage.setItem(EMAIL_KEY, email); localStorage.setItem(NEWSLETTER_KEY, newsletter ? '1' : '0'); } catch { /* */ }
+      return 'sent';
+    },
+    async completeEmailLink(typed) {
+      const { a, auth } = await sdk;
+      const href = location.href;
+      if (!auth.isSignInWithEmailLink(a, href)) return 'none';
+      let email = typed?.trim().toLowerCase() || '';
+      if (!email) { try { email = localStorage.getItem(EMAIL_KEY) || ''; } catch { /* */ } }
+      if (!email) return 'need-email';
+      try {
+        const res = await auth.signInWithEmailLink(a, email, href);
+        await ensureProfile(toUser(res.user), pendingNewsletter());
+      } catch (e) {
+        const code = (e as { code?: string }).code || '';
+        if (code === 'auth/invalid-email') throw new Error('Tento e-mail nesouhlasí s adresou, na kterou přišel odkaz. Zkuste ho zadat znovu.');
+        cleanLinkUrl();
+        throw new Error(humanError(code));
+      }
+      cleanLinkUrl();
+      try { localStorage.removeItem(EMAIL_KEY); localStorage.removeItem(NEWSLETTER_KEY); } catch { /* */ }
+      return 'signed-in';
+    },
     async signOut() { const { a, auth } = await sdk; await auth.signOut(a); },
     async load(u, preview) {
       const { db, fs } = await sdk;
@@ -207,12 +242,24 @@ function firebaseBackend(): Backend {
   };
 }
 
+/** odstraní z adresy parametry přihlašovacího odkazu (ponechá např. ?den=) */
+function cleanLinkUrl() {
+  const u = new URL(location.href);
+  ['apiKey', 'oobCode', 'mode', 'lang', 'continueUrl', 'prihlaseni', 'tenantId'].forEach((k) => u.searchParams.delete(k));
+  history.replaceState(null, '', u);
+}
+
 function humanError(code: string) {
   switch (code) {
+    case 'auth/invalid-email': return 'Tahle e-mailová adresa nevypadá správně.';
+    case 'auth/missing-email': return 'Vyplňte prosím e-mail.';
+    case 'auth/invalid-action-code':
+    case 'auth/expired-action-code': return 'Odkaz pro přihlášení už vypršel nebo byl použit. Pošlete si prosím nový.';
     case 'auth/network-request-failed': return 'Nepodařilo se připojit. Zkontrolujte připojení k internetu.';
     case 'auth/too-many-requests':
     case 'auth/quota-exceeded': return 'Příliš mnoho pokusů. Zkuste to prosím za chvíli.';
-    case 'auth/unauthorized-domain': return 'Tato doména zatím není ve Firebase povolená (Authentication → Settings → Authorized domains).';
+    case 'auth/unauthorized-domain':
+    case 'auth/unauthorized-continue-uri': return 'Tato doména zatím není ve Firebase povolená (Authentication → Settings → Authorized domains).';
     case 'auth/operation-not-allowed': return 'Tento způsob přihlášení není ve Firebase zapnutý.';
     default: return 'Přihlášení se nepodařilo. Zkuste to prosím znovu.';
   }
